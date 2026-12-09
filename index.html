@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Kábelcímke nyomtató</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow+Semi+Condensed:wght@400;600;700&family=IBM+Plex+Sans+Condensed:wght@400;600;700&family=Roboto+Condensed:wght@400;600;700&family=Fira+Sans+Condensed:wght@400;600;700&display=block">
+<style>
+:root{--acc:#e0115f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#1b1b1b;background:#eceff3;display:flex;gap:20px;padding:20px;flex-wrap:wrap}
+#ctl{width:350px;background:#fff;padding:16px;border-radius:8px}
+#ctl h1{font-size:20px;margin:0 0 6px}
+label{display:block;font-size:13px;margin-top:8px}
+input,textarea,select{font:inherit;width:100%;padding:5px;border:1px solid #bbb;border-radius:4px}
+textarea{height:190px;font-family:ui-monospace,monospace}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.chk{display:flex;gap:6px;align-items:center}.chk input{width:auto}
+details{margin-top:10px;border-top:1px solid #ddd;padding-top:8px}
+#pal{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.ib{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ccc;border-radius:5px;color:#222;background:#fafafa}.ib:hover,.ib:focus-visible{border-color:#e0115f;color:#e0115f}
+.sb{margin-top:8px;padding:8px;font:600 13px system-ui;background:#fff;color:#e0115f;border:1px solid #e0115f;border-radius:6px;cursor:pointer}
+#pr{margin-top:12px;width:100%;padding:10px;font:600 16px system-ui;background:var(--acc);color:#fff;border:0;border-radius:6px;cursor:pointer}
+.note{font-size:12px;color:#555}
+#wrap{flex:1;min-width:320px}
+#view{position:relative}
+#sheet{width:210mm;height:297mm;background:#fff;position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 2px 12px #0003;overflow:hidden}
+.shape{position:absolute;background:#d9dde3;opacity:.55}
+.flag{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;white-space:pre-line;line-height:1.1;background:#ffe3ec88;outline:.25mm solid #e0115f66}
+.flag .n{position:absolute;font:9px system-ui;color:#e0115f;right:.6mm;top:.6mm;transform:rotate(90deg)}
+.flag.ol{outline:.25mm dashed #e0115f}
+.flag.h2{background:#fff3c488}
+.t{display:block;flex:none}
+@page{size:A4 portrait;margin:0}
+@media print{body{background:#fff;padding:0;display:block}#ctl{display:none}#view{width:auto!important;height:auto!important}#sheet{position:static;box-shadow:none;transform:none!important;background:none}.shape,.n{display:none}.flag{background:none;outline:none}.flag.ol{outline:.2mm dashed #000}}
+</style></head><body>
+<div id="ctl">
+<h1>Kábelcímke nyomtató</h1>
+<p class="note">Zászlós (F-típusú) címkék, 30 db/lap. A zászló vízszintesen félbehajtva kétoldalas lesz: a farok felőli félre (rózsaszín) egyenesen, a másik félre (sárga) fejjel lefelé nyomtat, így hajtás után mindkét oldal olvasható. Az előnézet úgy áll, mint a fényképen.</p>
+<label>Címkeszövegek – soronként egy címke. Alapból mindkét oldalra ugyanaz kerül; <b>|</b> után a hátoldal szövege jön (pl. <code>SRV-01 eth0|SW-A p12</code>). Sortörés: <b>\n</b>. Ikon: kattints egy ikonra lent (a kurzor helyére kerül), vagy írd be pl. <code>{konnektor}</code>.</label>
+<div id="pal"></div>
+<textarea id="txt">{konnektor} F1.3 Konyha
+{vilagitas} F1.5 Nappali
+{szellozes} F2.1 Fürdő
+{villam} F0 Főkapcsoló|{figyelem} 400 V
+SRV-02 eth0|SW-A port 14
+PSU A\nRack 3
+UPS-1 out 4</textarea>
+<div class="g">
+<label>Példány / szöveg<input id="copies" type="number" min="1" value="1"></label>
+<label>Kezdés a #. címkénél<input id="start" type="number" min="1" max="30" value="1"></label>
+<label>Betűméret (pt)<input id="fs" type="number" step="0.5" value="12"></label>
+<label>Ikonméret (%)<input id="isz" type="number" step="10" value="170"></label>
+<label>Betűtípus<select id="ff">
+<option value="'Bahnschrift SemiCondensed','Bahnschrift','Barlow Semi Condensed'">Bahnschrift SemiCondensed</option>
+<option value="'Bahnschrift Condensed','Bahnschrift','Barlow Condensed'">Bahnschrift Condensed</option>
+<option value="'Barlow Semi Condensed'">Barlow Semi Condensed</option>
+<option value="'Barlow Condensed'">Barlow Condensed</option>
+<option value="'IBM Plex Sans Condensed'" selected>IBM Plex Sans Condensed</option>
+<option value="'Roboto Condensed'">Roboto Condensed</option>
+<option value="'Fira Sans Condensed'">Fira Sans Condensed</option>
+<option disabled>──────────</option>
+<option>Arial</option><option>Consolas</option><option>Verdana</option></select></label>
+</div>
+<label class="chk"><input id="bold" type="checkbox" checked>Félkövér</label>
+<label class="chk"><input id="ol" type="checkbox">Zászló-körvonalak nyomtatása (próbanyomathoz)</label>
+<details><summary><b>Méretek és nyomtató-kalibrálás (mm)</b></summary>
+<div class="g">
+<label>Zászló hossza<input id="fl" type="number" step="0.5" value="36"></label>
+<label>Zászló magassága<input id="fh" type="number" step="0.5" value="24"></label>
+<label>Címke teljes hossza<input id="tl" type="number" step="0.5" value="83"></label>
+<label>Farok szélessége<input id="tw" type="number" step="0.5" value="9"></label>
+<label>Sorköz (osztás)<input id="rp" type="number" step="0.1" value="40"></label>
+<label>Oszlopköz (osztás)<input id="cp" type="number" step="0.1" value="98.8"></label>
+<label>Bal margó (fotón felső)<input id="mx" type="number" step="0.1" value="7.2"></label>
+<label>Felső margó (fotón bal)<input id="my" type="number" step="0.1" value="7.9"></label>
+<label>Eltolás vízszintesen<input id="dx" type="number" step="0.1" value="0"></label>
+<label>Eltolás függőlegesen<input id="dy" type="number" step="0.1" value="0"></label>
+<label>Belső margó<input id="pad" type="number" step="0.5" value="1"></label>
+</div>
+<div class="g"><button type="button" class="sb" id="savedef">Ezek legyenek az alap</button><button type="button" class="sb" id="reset">Visszaállítás alapra</button></div>
+<p class="note" id="defmsg"></p>
+<p class="note">Az eltolás a fénykép szerinti irányban értendő: ha a próbanyomat 1 mm-rel jobbra csúszott, írj −1-et a vízszinteshez.</p>
+</details>
+<button id="pr">Nyomtatás</button>
+<p id="hint" class="note" hidden style="background:#fff3c4;padding:8px;border-radius:4px">Ha nem jelent meg a nyomtatási ablak: a fájlt a Claude előnézetében nem lehet nyomtatni. Töltsd le, nyisd meg Chrome-ban vagy Edge-ben, és nyomj <b>Ctrl+P</b>-t.</p>
+<p class="note">A nyomtatási ablakban: <b>A4, álló</b>, méretezés <b>100% / Tényleges méret</b> (nem „Igazítás az oldalhoz”), margók: <b>Nincs</b>. Előbb sima papírra nyomtass, és ablak felé tartva tedd a címkelapra.</p>
+</div>
+<div id="wrap"><div id="view"><div id="sheet"></div></div></div>
+<script>
+{
+const ids=['txt','isz','copies','start','fs','ff','bold','ol','fl','fh','tl','tw','rp','cp','mx','my','dx','dy','pad'];
+const $=id=>document.getElementById(id);
+try{const s=JSON.parse(localStorage.getItem('cableflags')||'{}');for(const k in s){const e=$(k);if(!e)continue;e.type==='checkbox'?e.checked=s[k]:e.value=s[k]}}catch(e){}
+const IC={
+konnektor:['Konnektor','<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="12" r="1.4" fill="currentColor"/><path d="M12 3v2.5M12 18.5V21"/>'],
+vilagitas:['Világítás','<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'],
+szellozes:['Szellőzés','<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.5"/><path d="M12 10.5C11 7.5 12 4.5 14.3 4.6c1.9.1 2.2 2.8-.9 6M13.5 12.6c3 .8 5 3.1 3.9 5-.9 1.6-3.4.6-4.4-3.4M10.6 12.8c-2.2 2.2-5.3 2.9-6.3 1-.9-1.6 1.2-3.4 5.3-3.1"/>'],
+villam:['Feszültség','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
+kapcsolo:['Kapcsoló','<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="9" y="7" width="6" height="10" rx="1"/><path d="M9 12h6"/>'],
+motor:['Motor','<circle cx="12" cy="12" r="9"/><path d="M8 16V8l4 5 4-5v8"/>'],
+futes:['Fűtés','<path d="M8 20c-2-3 2-5 0-8s2-5 0-8M12 20c-2-3 2-5 0-8s2-5 0-8M16 20c-2-3 2-5 0-8s2-5 0-8"/>'],
+klima:['Klíma / hűtés','<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>'],
+fold:['Földelés','<path d="M12 3v9M5 12h14M7.5 15.5h9M10 19h4"/>'],
+biztosito:['Biztosító','<rect x="4" y="8.5" width="16" height="7" rx="1"/><path d="M1 12h3M20 12h3M7 12h10"/>'],
+halozat:['Hálózat (LAN)','<path d="M5 5h14v10h-3v3H8v-3H5z"/><path d="M9 5v4M12 5v4M15 5v4"/>'],
+akku:['Akku / UPS','<rect x="3" y="7" width="16" height="10" rx="1.5"/><path d="M21 10v4M7 12h4M9 10v4M13 12h3"/>'],
+napelem:['Napelem','<path d="M4 18 7 6h10l3 12zM5.5 12h13M10 6l-1 12M14 6l1 12"/>'],
+dugo:['Dugó / töltő','<path d="M9 2v5M15 2v5M6 7h12v3a6 6 0 0 1-12 0zM12 16v6"/>'],
+tuzhely:['Tűzhely / konyha','<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="2.2"/><circle cx="15.5" cy="8.5" r="2.2"/><circle cx="8.5" cy="15.5" r="2.2"/><circle cx="15.5" cy="15.5" r="2.2"/>'],
+viz:['Víz / bojler','<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>'],
+csengo:['Csengő / riasztó','<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>'],
+figyelem:['Figyelem','<path d="M12 3 2 20h20zM12 9v5M12 17v.5"/>']};
+const svg=(k,sz)=>`<svg viewBox="0 0 24 24" style="width:${sz}em;height:${sz}em;vertical-align:-${(sz-0.75)/2+0.1}em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">${IC[k][1]}</svg>`;
+const icons=(t,sz)=>t.replace(/\{([a-z]+)\}/g,(m,k)=>IC[k]?svg(k,sz):m);
+$('pal').innerHTML=Object.keys(IC).map(k=>`<button type="button" class="ib" data-k="${k}" title="${IC[k][0]} – {${k}}">${svg(k,1.5)}</button>`).join('');
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b)return;const ta=$('txt'),tok='{'+b.dataset.k+'} ',p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+tok+ta.value.slice(ta.selectionEnd??p);ta.focus();ta.selectionStart=ta.selectionEnd=p+tok.length;draw()});
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const box=(c,x,y,w,h,inner='')=>`<div class="${c}" style="left:${x}mm;top:${y}mm;width:${w}mm;height:${h}mm">${inner}</div>`;
+function draw(){
+  const v={};ids.forEach(k=>{const e=$(k);v[k]=e.type==='checkbox'?e.checked:e.value});
+  try{localStorage.setItem('cableflags',JSON.stringify(v))}catch(e){}
+  const n=x=>parseFloat(x)||0;
+  const FL=n(v.fl),FH=n(v.fh),TL=n(v.tl),TW=n(v.tw),PAD=n(v.pad);
+  const PH=Math.max(FH,37.5);
+  // fotó-irányú eltolás -> álló lap koordináta: fotó jobbra = lap le (y+), fotó le = lap balra (x-)
+  const ox=-n(v.dy), oy=n(v.dx);
+  let list=[];v.txt.split('\n').filter(l=>l.trim()).forEach(l=>{for(let i=0;i<Math.max(1,n(v.copies));i++)list.push(l.replace(/\\n/g,'\n'))});
+  const s0=Math.max(1,n(v.start))-1;
+  let shapes='',flags='',num=0;
+  for(let pr=0;pr<5;pr++){const xc=n(v.mx)+(4-pr)*n(v.rp)+ox;
+    for(let pc=0;pc<3;pc++){const ys=n(v.my)+pc*n(v.cp)+oy;
+      // A: zászló a fotón balra-fent, farok felül jobbra; B: 180°-kal elforgatva
+      // A: zászló a fotón balra-fent, farok felül; B: 180°-kal elforgatva. h1 = farok felőli fél.
+      const hh=FH/2;
+      const lab=[
+        {t:[xc+PH-TW,ys+FL,TW,TL-FL],h1:[xc+PH-hh,ys,hh,FL],r1:90,h2:[xc+PH-FH,ys,hh,FL],r2:270},
+        {t:[xc,ys,TW,TL-FL],h1:[xc,ys+TL-FL,hh,FL],r1:270,h2:[xc+hh,ys+TL-FL,hh,FL],r2:90}];
+      for(const L of lab){
+        const i=num++, t=list[i-s0];
+        shapes+=box('shape',...L.t);
+        let a='',b='';
+        if(t!==undefined){const p=t.indexOf('|');a=p<0?t:t.slice(0,p);b=p<0?t:t.slice(p+1);const isz=n(v.isz)/100||1.4;a=icons(esc(a.trim()),isz);b=icons(esc(b.trim()),isz)}
+        const sp=(txt,r)=>`<span class="t" style="width:${FL-2*PAD}mm;max-height:${hh-2*PAD}mm;transform:rotate(${r}deg);font:${v.bold?700:400} ${n(v.fs)}pt ${v.ff},sans-serif">${txt}</span>`;
+        flags+=box('flag h1'+(v.ol?' ol':''),...L.h1,`<span class="n">${i+1}</span>`+sp(a,L.r1));
+        flags+=box('flag h2'+(v.ol?' ol':''),...L.h2,sp(b,L.r2));
+      }
+    }}
+  const sh=$('sheet');sh.innerHTML=shapes+flags;
+  const mm=96/25.4,avail=$('wrap').clientWidth,k=Math.min(1,avail/(297*mm));
+  $('view').style.width=297*mm*k+'px';$('view').style.height=210*mm*k+'px';
+  sh.style.transform=`translate(0,${210*mm*k}px) rotate(-90deg) scale(${k})`;
+}
+ids.forEach(k=>$(k).addEventListener('input',draw));
+$('ff').addEventListener('change',draw);
+try{document.fonts.ready.then(draw)}catch(e){}
+if($('ff').selectedIndex<0)$('ff').selectedIndex=0;
+addEventListener('resize',draw);
+const GEO=['fl','fh','tl','tw','rp','cp','mx','my','dx','dy','pad'];
+const getDef=()=>{try{return JSON.parse(localStorage.getItem('cableflags_def')||'null')}catch(e){return null}};
+const msg=t=>{$('defmsg').textContent=t};
+msg(getDef()?'Saját alapértékek elmentve.':'');
+$('savedef').onclick=()=>{const d={};GEO.forEach(k=>d[k]=$(k).value);try{localStorage.setItem('cableflags_def',JSON.stringify(d));msg('Elmentve: a visszaállítás mostantól ezekre az értékekre áll vissza.')}catch(e){msg('Nem sikerült menteni ebben a böngészőben.')}};
+$('reset').onclick=()=>{const d=getDef();GEO.forEach(k=>$(k).value=d&&d[k]!=null?d[k]:$(k).defaultValue);msg(d?'Visszaállítva a saját alapértékekre.':'Visszaállítva a gyári értékekre.');draw()};
+$('pr').onclick=async()=>{$('hint').hidden=false;try{await document.fonts.ready}catch(e){}try{window.print()}catch(e){}};
+draw();
+}
+</script></body></html>
